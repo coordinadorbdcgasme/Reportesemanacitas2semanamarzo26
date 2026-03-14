@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reporte Citados · Nissan Gasme</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --r:#C0392B; --n:#0D0D0D; --w:#F0EBE1; --g:#191919;
+  --o:#D4A017; --s:#7A7A7A; --g2:#242424;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--n);color:var(--w);font-family:'DM Sans',sans-serif;overflow-x:hidden}
+
+/* HEADER */
+header{background:var(--g);border-bottom:3px solid var(--r);padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:10px;position:sticky;top:0;z-index:100}
+.logo{display:flex;align-items:center;gap:12px}
+.diamond{width:38px;height:38px;background:var(--r);transform:rotate(45deg);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.diamond span{transform:rotate(-45deg);font-family:'Bebas Neue',sans-serif;font-size:19px;color:#fff}
+.brand h1{font-family:'Bebas Neue',sans-serif;font-size:clamp(18px,5vw,26px);letter-spacing:3px;line-height:1}
+.brand p{font-size:clamp(8px,2vw,10px);color:var(--s);letter-spacing:2px;text-transform:uppercase}
+.hdate{text-align:right;flex-shrink:0}
+.hdate .d{font-family:'Bebas Neue',sans-serif;font-size:clamp(22px,6vw,32px);color:var(--o);line-height:1}
+.hdate .m{font-size:clamp(8px,2vw,10px);color:var(--s);letter-spacing:2px;text-transform:uppercase}
+
+/* NAV TABS */
+.tabs{display:flex;background:var(--g);border-bottom:1px solid #2a2a2a;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:1;min-width:100px;padding:11px 8px;text-align:center;font-family:'Bebas Neue',sans-serif;font-size:13px;letter-spacing:2px;color:var(--s);cursor:pointer;border-bottom:2px solid transparent;transition:.2s;white-space:nowrap}
+.tab.active{color:var(--o);border-bottom-color:var(--o)}
+.tab:hover{color:var(--w)}
+
+/* SECTIONS */
+.section{display:none;animation:fadeUp .4s ease both}
+.section.active{display:block}
+
+/* KPIs */
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:#2a2a2a;margin-bottom:1px}
+.kpi{background:var(--g);padding:16px 14px;position:relative}
+.kpi::after{content:'';position:absolute;bottom:0;left:0;width:100%;height:3px;background:var(--ac,var(--r))}
+.kpi-n{font-family:'Bebas Neue',sans-serif;font-size:clamp(42px,11vw,68px);color:var(--ac,var(--r));line-height:1}
+.kpi-l{font-size:clamp(8px,2.2vw,11px);letter-spacing:1px;text-transform:uppercase;color:var(--s);margin-top:2px;line-height:1.3}
+
+/* CHART PANELS */
+.cpanels{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:#2a2a2a;margin-bottom:1px}
+.cp{background:var(--g);padding:18px 16px}
+.cp-full{grid-column:span 2}
+.cpt{font-family:'Bebas Neue',sans-serif;font-size:14px;letter-spacing:2px;color:var(--o);margin-bottom:12px}
+.cw{position:relative;height:170px;display:flex;align-items:center;justify-content:center}
+.cw-sm{height:130px}
+
+/* BAR chart container */
+.cw-bar{position:relative;height:200px}
+
+/* LEGEND */
+.leg{margin-top:12px;display:flex;flex-direction:column;gap:5px}
+.li{display:flex;align-items:center;gap:7px}
+.ld{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.ln{flex:1;color:var(--w);font-size:10.5px;line-height:1.3}
+.lv{font-family:'Bebas Neue',sans-serif;font-size:14px;color:var(--o)}
+
+/* SECTION TITLE */
+.stitle{font-family:'Bebas Neue',sans-serif;font-size:12px;letter-spacing:3px;color:var(--o);padding:16px 18px 0;display:flex;align-items:center;gap:10px;text-transform:uppercase}
+.stitle::after{content:'';flex:1;height:1px;background:#2a2a2a}
+
+/* DAY SUMMARY CARDS */
+.day-row{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:#2a2a2a;margin:12px 0 1px}
+.dc{background:var(--g);padding:14px 16px}
+.dc .dn{font-family:'Bebas Neue',sans-serif;font-size:42px;color:var(--r);line-height:1}
+.dc .dl{font-size:9px;color:var(--s);letter-spacing:2px;text-transform:uppercase}
+.dc .dv{font-size:12px;color:var(--w);margin-top:4px}
+.dc .dv span{font-family:'Bebas Neue',sans-serif;font-size:22px;color:var(--o)}
+
+/* CARDS (cliente list) */
+.card-list{display:flex;flex-direction:column;gap:8px;padding:12px 0 0}
+.card{background:var(--g2);border-left:3px solid var(--ac,var(--r));border-radius:2px;padding:11px 13px}
+.card-name{font-size:12.5px;font-weight:700;color:var(--w);margin-bottom:7px}
+.cr{display:flex;align-items:baseline;gap:5px;margin-bottom:4px}
+.ck{color:var(--s);min-width:78px;font-size:8.5px;text-transform:uppercase;letter-spacing:.5px}
+.cv{color:var(--w);font-size:11px;flex:1;line-height:1.3}
+.ch{font-family:'Bebas Neue',sans-serif;font-size:15px;color:var(--o);letter-spacing:1px}
+
+/* BADGE */
+.b{display:inline-block;padding:2px 6px;border-radius:2px;font-size:8.5px;font-weight:700;letter-spacing:1px;text-transform:uppercase}
+.bc{background:rgba(192,57,43,.22);color:#e98}
+.bo{background:rgba(41,128,185,.22);color:#8ce}
+.bt{background:rgba(39,174,96,.22);color:#8ec}
+.btb{background:rgba(142,68,173,.22);color:#c9b}
+.bsc{background:rgba(230,126,34,.22);color:#fba}
+.bj{background:rgba(22,160,133,.22);color:#7dd}
+.b14{background:rgba(212,160,23,.18);color:var(--o)}
+.b15{background:rgba(142,68,173,.2);color:#c9a}
+.bprog{background:rgba(39,174,96,.15);color:#8ec}
+.bno{background:rgba(192,57,43,.15);color:#e87}
+.bconf{background:rgba(212,160,23,.15);color:var(--o)}
+.brea{background:rgba(41,128,185,.15);color:#8cf}
+.bdoc{background:rgba(142,68,173,.15);color:#c9b}
+
+/* FOOTER */
+footer{background:var(--n);border-top:1px solid #222;padding:10px 18px;display:flex;flex-wrap:wrap;gap:5px;justify-content:space-between;font-size:8.5px;color:var(--s);letter-spacing:1px;text-transform:uppercase}
+footer strong{color:var(--r)}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="diamond"><span>N</span></div>
+    <div class="brand">
+      <h1>Nissan Gasme</h1>
+      <p>Reporte Ejecutivo · Citados</p>
+    </div>
+  </div>
+  <div class="hdate">
+    <div class="d">MAR 2026</div>
+    <div class="m">Junta Directiva</div>
+  </div>
+</header>
+
+<div class="tabs">
+  <div class="tab active" onclick="showTab('general')">GENERAL</div>
+  <div class="tab" onclick="showTab('fin')">14 &amp; 15 MAR</div>
+  <div class="tab" onclick="showTab('clientes')">CLIENTES</div>
+</div>
+
+<!-- ══════════ TAB: GENERAL ══════════ -->
+<div id="tab-general" class="section active">
+
+  <div class="kpis">
+    <div class="kpi" style="--ac:#C0392B"><div class="kpi-n">45</div><div class="kpi-l">Total Clientes<br>Citados</div></div>
+    <div class="kpi" style="--ac:#D4A017"><div class="kpi-n">6</div><div class="kpi-l">Agencias<br>Involucradas</div></div>
+    <div class="kpi" style="--ac:#27AE60"><div class="kpi-n">7</div><div class="kpi-l">Responsables<br>Asignados</div></div>
+    <div class="kpi" style="--ac:#2980B9"><div class="kpi-n">15</div><div class="kpi-l">APVs<br>Participantes</div></div>
+  </div>
+
+  <div class="stitle">Distribución por Agencia &amp; Responsable</div>
+
+  <div class="cpanels">
+    <div class="cp">
+      <div class="cpt">Por Agencia</div>
+      <div class="cw"><canvas id="cAgencia"></canvas></div>
+      <div class="leg" id="lAgencia"></div>
+    </div>
+    <div class="cp">
+      <div class="cpt">Por Responsable</div>
+      <div class="cw"><canvas id="cResp"></canvas></div>
+      <div class="leg" id="lResp"></div>
+    </div>
+    <div class="cp cp-full">
+      <div class="cpt">Top APVs con más citas</div>
+      <div class="cw-bar"><canvas id="cApv"></canvas></div>
+    </div>
+    <div class="cp">
+      <div class="cpt">Estatus de Citas</div>
+      <div class="cw cw-sm"><canvas id="cEstatus"></canvas></div>
+      <div class="leg" id="lEstatus"></div>
+    </div>
+    <div class="cp">
+      <div class="cpt">Citas por Semana</div>
+      <div class="cw cw-sm"><canvas id="cSemana"></canvas></div>
+      <div class="leg" id="lSemana"></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══════════ TAB: 14 & 15 MAR ══════════ -->
+<div id="tab-fin" class="section">
+
+  <div class="kpis">
+    <div class="kpi" style="--ac:#C0392B"><div class="kpi-n">12</div><div class="kpi-l">Citas Fin<br>de Semana</div></div>
+    <div class="kpi" style="--ac:#D4A017"><div class="kpi-n">8</div><div class="kpi-l">Sábado<br>14 Marzo</div></div>
+    <div class="kpi" style="--ac:#27AE60"><div class="kpi-n">4</div><div class="kpi-l">Domingo<br>15 Marzo</div></div>
+    <div class="kpi" style="--ac:#2980B9"><div class="kpi-n">3</div><div class="kpi-l">Agencias<br>Activas</div></div>
+  </div>
+
+  <div class="stitle">Distribución del Fin de Semana</div>
+
+  <div class="cpanels">
+    <div class="cp">
+      <div class="cpt">Por Día</div>
+      <div class="cw cw-sm"><canvas id="cDia"></canvas></div>
+      <div class="leg" id="lDia"></div>
+    </div>
+    <div class="cp">
+      <div class="cpt">Por Agencia</div>
+      <div class="cw cw-sm"><canvas id="cAgFin"></canvas></div>
+      <div class="leg" id="lAgFin"></div>
+    </div>
+    <div class="cp">
+      <div class="cpt">Por Responsable</div>
+      <div class="cw"><canvas id="cRespFin"></canvas></div>
+      <div class="leg" id="lRespFin"></div>
+    </div>
+    <div class="cp">
+      <div class="cpt">Por APV</div>
+      <div class="cw"><canvas id="cApvFin"></canvas></div>
+      <div class="leg" id="lApvFin"></div>
+    </div>
+  </div>
+
+  <div class="stitle">Sábado 14 de Marzo</div>
+  <div style="padding:0 0 0 0" id="cards14"></div>
+
+  <div class="stitle">Domingo 15 de Marzo</div>
+  <div style="padding:0 0 12px 0" id="cards15"></div>
+
+</div>
+
+<!-- ══════════ TAB: CLIENTES ══════════ -->
+<div id="tab-clientes" class="section">
+  <div style="padding:12px 0 0" id="cardsAll"></div>
+</div>
+
+<footer>
+  <span>Junta Directiva · <strong>Nissan Gasme</strong></span>
+  <span>Total: <strong>45 citados</strong></span>
+  <span>Marzo 2026</span>
+</footer>
+
+<script>
+// ── DATA ──
+const ALL = [
+  {n:"JESUS ALBERTO CONTRERAS GOMEZ",    ag:"Córdoba",    agk:"c", resp:"Nayely Huerta",    apv:"Luis Armando Nava Morales",         fecha:"02.03.2026 13:05", est:"Cita confirmada"},
+  {n:"MARIA GUADALUPE AVALOS MUÑOZ",     ag:"Córdoba",    agk:"c", resp:"Nayely Huerta",    apv:"Luis Armando Nava Morales",         fecha:"03.03.2026 15:44", est:"Cita confirmada"},
+  {n:"JOSE MARIA SIBAJA ZEPEDA",         ag:"Salina Cruz",agk:"sc",resp:"Lino Castillo",    apv:"Eduardo de Jesús Muñoz Cervantes",  fecha:"04.04.2026 11:30", est:"Cita programada"},
+  {n:"CARLOS JOSUE AMOX",                ag:"Córdoba",    agk:"c", resp:"Nayely Huerta",    apv:"Luis Armando Nava Morales",         fecha:"05.03.2026 11:00", est:"Cita programada"},
+  {n:"VALENTIN DOMINGUEZ SOTO",          ag:"Tuxtepec",   agk:"t", resp:"Nayely Huerta",    apv:"Maria Elena Guevara Trujillo",      fecha:"05.03.2026 16:00", est:"Cita programada"},
+  {n:"Samuel onesimo González Betanzos", ag:"Orizaba",    agk:"o", resp:"Edgar Gomez",      apv:"Jair Rueda Vazquez",                fecha:"06.03.2026 12:00", est:"Cita programada"},
+  {n:"CESAR BELLO MARTINEZ",             ag:"Córdoba",    agk:"c", resp:"Jaqueline Moro",   apv:"Julio Cesar Santos Vazquez",        fecha:"06.03.2026 16:00", est:"Cita programada"},
+  {n:"RAFAEL AGUILERA CABRERA",          ag:"Juchitán",   agk:"j", resp:"Jaqueline Moro",   apv:"Jose Del Carmen Ballina Morales",   fecha:"07.03.2026 12:00", est:"Cita programada"},
+  {n:"JOSE EDUARDO DIAZ GUZMAN",         ag:"Córdoba",    agk:"c", resp:"Jaqueline Moro",   apv:"Ramon Enrique Chacon Sanchez",      fecha:"08.03.2026 11:00", est:"Cita programada"},
+  {n:"FRANCISCO RAMOS",                  ag:"Tierra Blanca",agk:"tb",resp:"Lino Castillo",  apv:"Eleazar Enrique Colorado Prieto",   fecha:"08.03.2026 11:00", est:"Cliente no asiste"},
+  {n:"BERNARDINO LOPEZ NOLASCO",         ag:"Córdoba",    agk:"c", resp:"Nayely Huerta",    apv:"Luis Armando Nava Morales",         fecha:"08.03.2026 13:00", est:"Cita programada"},
+  {n:"ANDRIK ORLANDO VILLALVAZO FLORES", ag:"Córdoba",    agk:"c", resp:"Jaqueline Moro",   apv:"Ramon Enrique Chacon Sanchez",      fecha:"09.03.2026 17:00", est:"Cita programada"},
+  {n:"MARIA OFELIA VIDAL GARCIA",        ag:"Córdoba",    agk:"c", resp:"Fabiola Hernandez",apv:"Jose Leonardo Montes Rueda",        fecha:"09.03.2026 17:00", est:"Solicita reagendamiento"},
+  {n:"IGNACIO MACIEL RAMIREZ",           ag:"Córdoba",    agk:"c", resp:"Nayely Huerta",    apv:"Luis Armando Nava Morales",         fecha:"10.03.2026 10:30", est:"Cita programada"},
+  {n:"ABRAHAM VICTORIA MARTINEZ",        ag:"Córdoba",    agk:"c", resp:"Nayely Huerta",    apv:"Luis Armando Nava Morales",         fecha:"10.03.2026 13:30", est:"Cita programada"},
+  {n:"TARCISIO HERNANDEZ FERNANDEZ",     ag:"Huatusco",   agk:"c", resp:"Fabiola Hernandez",apv:"Fermin Humberto Rodriguez Quiroz",  fecha:"11.03.2026 16:00", est:"Cliente no asiste"},
+  {n:"ARTURO SANCHEZ",                   ag:"Córdoba",    agk:"c", resp:"Nanci Del Valle",  apv:"Ramon Enrique Chacon Sanchez",      fecha:"11.03.2026 16:00", est:"Cita programada"},
+  {n:"ROBERTO DE JESUS MENDEZ ALATRISTE",ag:"Córdoba",    agk:"c", resp:"Nanci Del Valle",  apv:"Ramon Enrique Chacon Sanchez",      fecha:"11.03.2026 17:00", est:"Cita programada"},
+  {n:"LEONEL VIRGEN",                    ag:"Tierra Blanca",agk:"tb",resp:"Lino Castillo",  apv:"Jose Maria Lomeli Ojinaga",         fecha:"12.03.2026 10:00", est:"Cliente no asiste"},
+  {n:"Alejandro Borja Dominguez",        ag:"Tuxtepec",   agk:"t", resp:"Lino Castillo",    apv:"Maria Guadalupe Terrones Portilla", fecha:"12.03.2026 14:30", est:"Cliente no asiste"},
+  {n:"HAIDY VIVIANA GARCIA DOMINGUEZ",   ag:"Tuxtepec",   agk:"t", resp:"Fabiola Hernandez",apv:"Erika Moreno Gonzalez",             fecha:"12.03.2026 17:53", est:"Cliente envía documentos"},
+  {n:"JORGE ORTEGA GARCIA",              ag:"Córdoba",    agk:"c", resp:"Nanci Del Valle",  apv:"Jose Leonardo Montes Rueda",        fecha:"12.03.2026 18:08", est:"Cliente envía documentos"},
+  {n:"KAREN DEL ROSARIO MOLINA PEÑA",    ag:"Tierra Blanca",agk:"tb",resp:"Jaqueline Moro", apv:"Eleazar Enrique Colorado Prieto",   fecha:"13.03.2026 13:00", est:"Cita programada"},
+  {n:"Geronimo Monterrosas",             ag:"Córdoba",    agk:"c", resp:"Lino Castillo",    apv:"Julio Cesar Santos Vazquez",        fecha:"13.03.2026 17:00", est:"Cita programada"},
+  {n:"MARIA DEL ROSARIO SOTO",           ag:"Córdoba",    agk:"c", resp:"Nayely Huerta",    apv:"Luis Armando Nava Morales",         fecha:"14.03.2026 10:00", est:"Cita programada", dia:14},
+  {n:"ROBERTO MARISCAL RODRIGUEZ",       ag:"Orizaba",    agk:"o", resp:"Nanci Del Valle",  apv:"Jair Rueda Vazquez",                fecha:"14.03.2026 11:00", est:"Cita programada", dia:14},
+  {n:"Heliodoro Rodriguez Guzman",       ag:"Córdoba",    agk:"c", resp:"Edgar Gomez",      apv:"Jose Leonardo Montes Rueda",        fecha:"14.03.2026 11:00", est:"Cita programada", dia:14},
+  {n:"REGINA ZOPIYACTLE MAYAHUA",        ag:"Orizaba",    agk:"o", resp:"Jaqueline Moro",   apv:"Jair Rueda Vazquez",                fecha:"14.03.2026 11:00", est:"Cita programada", dia:14},
+  {n:"Omar Noel Romero",                 ag:"Tuxtepec",   agk:"t", resp:"Nayely Huerta",    apv:"Maria Elena Guevara Trujillo",      fecha:"14.03.2026 11:30", est:"Cita programada", dia:14},
+  {n:"ARNULFO CARRERA PINEDA",           ag:"Córdoba",    agk:"c", resp:"Jaqueline Moro",   apv:"Ramon Enrique Chacon Sanchez",      fecha:"14.03.2026 12:00", est:"Cita programada", dia:14},
+  {n:"JORGE JESUS OLEA MUÑOS",           ag:"Orizaba",    agk:"o", resp:"Estefania Toral",  apv:"Erick Moreno Rojas",                fecha:"14.03.2026 15:00", est:"Cita programada", dia:14},
+  {n:"DOLORES TAMBURRINO OLGUIN",        ag:"Córdoba",    agk:"c", resp:"Nayely Huerta",    apv:"Luis Armando Nava Morales",         fecha:"14.03.2026 16:00", est:"Cita programada", dia:14},
+  {n:"JUAN MANUEL JUAREZ ZEPEDA",        ag:"Córdoba",    agk:"c", resp:"Lino Castillo",    apv:"Ramon Enrique Chacon Sanchez",      fecha:"15.03.2026 10:15", est:"Cita programada", dia:15},
+  {n:"ANDREA IXMATLAHUA",                ag:"Orizaba",    agk:"o", resp:"Estefania Toral",  apv:"Erick Moreno Rojas",                fecha:"15.03.2026 12:00", est:"Cita programada", dia:15},
+  {n:"GUSTAVO FERNANDEZ",                ag:"Tuxtepec",   agk:"t", resp:"Estefania Toral",  apv:"Blanca Estela Alejandro Calderon",  fecha:"15.03.2026 12:00", est:"Cita programada", dia:15},
+  {n:"ARTURO OJEDA",                     ag:"Córdoba",    agk:"c", resp:"Estefania Toral",  apv:"Julio Cesar Santos Vazquez",        fecha:"15.03.2026 12:00", est:"Cita programada", dia:15},
+  {n:"MIGUEL ANGEL MARTINEZ WONG",       ag:"Juchitán",   agk:"j", resp:"Jaqueline Moro",   apv:"Jose Del Carmen Ballina Morales",   fecha:"16.03.2026 10:00", est:"Cita programada"},
+  {n:"NANCY AVENDAÑO ZARATE",            ag:"Salina Cruz",agk:"sc",resp:"Lino Castillo",    apv:"Eduardo de Jesús Muñoz Cervantes",  fecha:"16.03.2026 11:00", est:"Cita programada"},
+  {n:"María Luisa Rosas García",         ag:"Tierra Blanca",agk:"tb",resp:"Lino Castillo",  apv:"Eleazar Enrique Colorado Prieto",   fecha:"16.03.2026 11:00", est:"Cita programada"},
+  {n:"JOSE MANUEL ALVARADO DOMINGUEZ",   ag:"Córdoba",    agk:"c", resp:"Jaqueline Moro",   apv:"Ramon Enrique Chacon Sanchez",      fecha:"16.03.2026 11:00", est:"Cita programada"},
+  {n:"MAYOLO HERNANDEZ BLANCO",          ag:"Tuxtepec",   agk:"t", resp:"Estefania Toral",  apv:"Jose Antonio Perez Martinez",       fecha:"17.03.2026 11:00", est:"Cita programada"},
+  {n:"KENNIA ARELI HERNANDEZ JIMENEZ",   ag:"Salina Cruz",agk:"sc",resp:"Estefania Toral",  apv:"Jose Guadalupe Altamirano Luis",    fecha:"17.03.2026 18:00", est:"Cita programada"},
+  {n:"SILVANO TAPIA RINCON",             ag:"Córdoba",    agk:"c", resp:"Nayely Huerta",    apv:"Luis Armando Nava Morales",         fecha:"18.03.2026 09:00", est:"Cita programada"},
+  {n:"ANTONIO GAH",                      ag:"Córdoba",    agk:"c", resp:"Edgar Gomez",      apv:"Julio Cesar Santos Vazquez",        fecha:"21.03.2026 14:00", est:"Cita programada"},
+  {n:"HECTOR VLADIMIR MARQUEZ RAMOS",    ag:"Orizaba",    agk:"o", resp:"Jaqueline Moro",   apv:"Jair Rueda Vazquez",                fecha:"25.03.2026 10:00", est:"Cita programada"},
+];
+
+const COLORS=['#C0392B','#2980B9','#27AE60','#D4A017','#8E44AD','#16A085','#E67E22','#D35400','#1ABC9C','#E74C3C','#9B59B6','#3498DB','#2ECC71','#F39C12','#1F618D'];
+const AG_COLOR={c:'#C0392B',o:'#2980B9',t:'#27AE60',tb:'#D4A017',sc:'#E67E22',j:'#16A085'};
+const EST_COLOR={'Cita programada':'#27AE60','Cliente no asiste':'#C0392B','Cita confirmada':'#D4A017','Cliente envía documentos':'#8E44AD','Solicita reagendamiento':'#2980B9'};
+const EST_CLASS={'Cita programada':'bprog','Cliente no asiste':'bno','Cita confirmada':'bconf','Solicita reagendamiento':'brea','Cliente envía documentos':'bdoc'};
+const AG_CLASS={c:'bc',o:'bo',t:'bt',tb:'btb',sc:'bsc',j:'bj'};
+
+const OPTS={responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{backgroundColor:'#1C1C1C',borderColor:'#333',borderWidth:1,titleColor:'#F0EBE1',bodyColor:'#D4A017',callbacks:{label:ctx=>` ${ctx.label}: ${ctx.parsed} cita${ctx.parsed!==1?'s':''}`}}}};
+const OPTS_BAR={...OPTS,indexAxis:'y',scales:{x:{grid:{color:'#222'},ticks:{color:'#7A7A7A',font:{size:10}}},y:{grid:{display:false},ticks:{color:'#F0EBE1',font:{size:10}}}}};
+
+function cnt(arr,key){return arr.reduce((a,d)=>{a[d[key]]=(a[d[key]]||0)+1;return a;},{});}
+function mkDonut(id,labels,vals,colors){new Chart(document.getElementById(id),{type:'doughnut',data:{labels,datasets:[{data:vals,backgroundColor:colors,borderColor:'#0D0D0D',borderWidth:3,hoverOffset:8}]},options:OPTS});}
+function mkBar(id,labels,vals,colors){new Chart(document.getElementById(id),{type:'bar',data:{labels,datasets:[{data:vals,backgroundColor:colors,borderRadius:3}]},options:OPTS_BAR});}
+function mkLeg(id,labels,vals,colors){const el=document.getElementById(id);labels.forEach((l,i)=>{el.innerHTML+=`<div class="li"><div class="ld" style="background:${colors[i]}"></div><span class="ln">${l}</span><span class="lv">${vals[i]}</span></div>`;});}
+
+// ── GENERAL TAB ──
+const agC=cnt(ALL,'ag');
+const agKR={c:'Córdoba',o:'Orizaba',t:'Tuxtepec',tb:'Tierra Blanca',sc:'Salina Cruz',j:'Juchitán'};
+const agKeys=Object.keys(agC), agVals=agKeys.map(k=>agC[k]), agColors=agKeys.map(k=>AG_COLOR[k]);
+const agLabels=agKeys.map(k=>agKR[k]||k);
+mkDonut('cAgencia',agLabels,agVals,agColors); mkLeg('lAgencia',agLabels,agVals,agColors);
+
+const rC=cnt(ALL,'resp'), rK=Object.keys(rC), rV=rK.map(k=>rC[k]);
+mkDonut('cResp',rK,rV,COLORS); mkLeg('lResp',rK,rV,COLORS);
+
+const apvC=cnt(ALL,'apv');
+const apvSorted=Object.entries(apvC).sort((a,b)=>b[1]-a[1]).slice(0,8);
+mkBar('cApv',apvSorted.map(x=>x[0].split(' ').slice(0,2).join(' ')),apvSorted.map(x=>x[1]),COLORS);
+
+const estC=cnt(ALL,'est'), estK=Object.keys(estC), estV=estK.map(k=>estC[k]), estColors=estK.map(k=>EST_COLOR[k]||'#555');
+mkDonut('cEstatus',estK,estV,estColors); mkLeg('lEstatus',estK,estV,estColors);
+
+// Citas por semana (agrupando por semana del mes)
+const semanas={'Sem 1 (2-8 Mar)':0,'Sem 2 (9-15 Mar)':0,'Sem 3 (16-22 Mar)':0,'Sem 4 (23+ Mar)':0,'Abril':0};
+ALL.forEach(d=>{
+  const p=d.fecha.split('.');
+  const day=parseInt(p[0]), month=parseInt(p[1]);
+  if(month===4){semanas['Abril']++;}
+  else if(day<=8){semanas['Sem 1 (2-8 Mar)']++;}
+  else if(day<=15){semanas['Sem 2 (9-15 Mar)']++;}
+  else if(day<=22){semanas['Sem 3 (16-22 Mar)']++;}
+  else{semanas['Sem 4 (23+ Mar)']++;}
+});
+const swK=Object.keys(semanas), swV=Object.values(semanas);
+mkDonut('cSemana',swK,swV,COLORS); mkLeg('lSemana',swK,swV,COLORS);
+
+// ── FIN DE SEMANA TAB ──
+const FIN=ALL.filter(d=>d.dia===14||d.dia===15);
+mkDonut('cDia',['Sáb 14 Mar','Dom 15 Mar'],[8,4],['#C0392B','#D4A017']);
+mkLeg('lDia',['Sábado 14 Mar','Domingo 15 Mar'],[8,4],['#C0392B','#D4A017']);
+
+const agFinC=cnt(FIN,'ag'), agFinK=Object.keys(agFinC), agFinV=agFinK.map(k=>agFinC[k]), agFinColors=agFinK.map(k=>AG_COLOR[k]);
+mkDonut('cAgFin',agFinK.map(k=>agKR[k]||k),agFinV,agFinColors); mkLeg('lAgFin',agFinK.map(k=>agKR[k]||k),agFinV,agFinColors);
+
+const rFinC=cnt(FIN,'resp'), rFinK=Object.keys(rFinC), rFinV=rFinK.map(k=>rFinC[k]);
+mkDonut('cRespFin',rFinK,rFinV,COLORS); mkLeg('lRespFin',rFinK,rFinV,COLORS);
+
+const apvFinC=cnt(FIN,'apv'), apvFinK=Object.keys(apvFinC), apvFinV=apvFinK.map(k=>apvFinC[k]);
+mkDonut('cApvFin',apvFinK,apvFinV,COLORS.slice(0,apvFinK.length)); mkLeg('lApvFin',apvFinK,apvFinV,COLORS.slice(0,apvFinK.length));
+
+// ── CARD BUILDER ──
+function makeCard(d,i,container){
+  const el=document.getElementById(container);
+  el.innerHTML+=`<div class="card" style="--ac:${AG_COLOR[d.agk]||'#C0392B'}">
+    <div class="card-name">${String(i+1).padStart(2,'0')}. ${d.n.toUpperCase()}</div>
+    <div class="cr"><span class="ck">Agencia</span><span class="cv"><span class="b ${AG_CLASS[d.agk]||'bc'}">${d.ag}</span></span></div>
+    <div class="cr"><span class="ck">Responsable</span><span class="cv">${d.resp}</span></div>
+    <div class="cr"><span class="ck">APV</span><span class="cv" style="color:#8ce">${d.apv}</span></div>
+    <div class="cr"><span class="ck">Cita</span><span class="ch">${d.fecha}</span>&nbsp;<span class="b ${EST_CLASS[d.est]||'bprog'}">${d.est}</span></div>
+  </div>`;
+}
+
+ALL.filter(d=>d.dia===14).forEach((d,i)=>makeCard(d,i,'cards14'));
+ALL.filter(d=>d.dia===15).forEach((d,i)=>makeCard(d,i,'cards15'));
+ALL.forEach((d,i)=>makeCard(d,i,'cardsAll'));
+
+// ── TABS ──
+function showTab(t){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(tb=>tb.classList.remove('active'));
+  document.getElementById('tab-'+t).classList.add('active');
+  event.target.classList.add('active');
+}
+</script>
+</body>
+</html>
